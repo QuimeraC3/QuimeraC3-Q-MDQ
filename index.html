@@ -69,11 +69,11 @@
         .modal-scroll-wrapper::-webkit-scrollbar { width: 8px; }
         .modal-scroll-wrapper::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.3); }
         .modal-scroll-wrapper::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 4px; }
-        #bg-layer { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; background: url('Quimera_MDQ.webp'); background-size: cover; background-position: center center; background-attachment: fixed; opacity: 0; transition: opacity 1000ms ease, filter 0.5s ease; }
+        #bg-layer { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; background-color: #000000; background-image: url('Quimera_MDQ.webp'); background-repeat: no-repeat; background-size: cover; background-position: center center; background-attachment: fixed; opacity: 0; transition: opacity 1000ms ease, filter 0.5s ease; }
         .blurring-content header, .blurring-content .top-bar, .blurring-content main, .blurring-content footer, .blurring-content #bg-layer { filter: blur(12px); transition: filter 0.5s ease; }
-        .cursor-light-glow { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 0; background: radial-gradient(circle 400px at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(56, 189, 248, 0.22), rgba(200, 139, 50, 0.12) 45%, transparent 80%); opacity: 0; transition: opacity 1.5s ease; }
+        .cursor-light-glow { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 1; background: radial-gradient(circle 400px at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(56, 189, 248, 0.22), rgba(200, 139, 50, 0.12) 45%, transparent 80%); opacity: 0; transition: opacity 1.5s ease; }
         .cursor-light-glow.visible { opacity: 1; }
-        #matrix-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 1.5s ease; }
+        #matrix-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 1.5s ease; }
         #glitch-overlay { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; z-index: 2500; pointer-events: none; opacity: 0; background: rgba(0, 0, 0, 0.5); transition: opacity 0.1s ease; }
         #glitch-img { max-width: 55vw; max-height: 55vh; object-fit: contain; filter: drop-shadow(0 0 40px rgba(56, 189, 248, 1)) contrast(160%) brightness(1.3); animation: glitchJitter 0.08s infinite steps(2); }
         @keyframes glitchJitter { 0% { transform: translate(0, 0) skew(0deg); filter: hue-rotate(0deg); } 20% { transform: translate(-6px, 4px) skew(-3deg); filter: hue-rotate(90deg); } 40% { transform: translate(6px, -4px) skew(3deg); filter: hue-rotate(-90deg); } 60% { transform: translate(-3px, -4px) skew(1deg); } 80% { transform: translate(5px, 3px) skew(-2deg); } 100% { transform: translate(0, 0) skew(0deg); } }
@@ -223,7 +223,6 @@
         .cal-target-slot.drag-over { border-color: #22c55e; background: rgba(34, 197, 94, 0.2); }
         .cal-target-slot.filled { border-style: solid; border-color: var(--accent); background: rgba(200, 139, 50, 0.3); color: #fef384; text-shadow: 0 0 10px var(--accent); }
 
-        /* ─────────────── CANDADOS PEQUEÑOS ─────────────── */
         .holo-lock { width: 45px; height: 55px; position: relative; display: inline-block; vertical-align: middle; animation: holoFloat 2s ease-in-out infinite alternate; }
         .holo-shackle {
             position: absolute; top: 0; left: 8px; width: 28px; height: 25px;
@@ -251,7 +250,6 @@
         .holo-lock.error .holo-body { border-color: #ef4444; background: rgba(239, 68, 68, 0.35); box-shadow: 0 0 30px rgba(239, 68, 68, 0.95); animation: lockShake 0.4s ease; }
         @keyframes lockShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
-        /* ─────────────── CANDADO GIGANTE (PORTAL) ─────────────── */
         .q-portal-lock { width: 180px; height: 218px; position: relative; animation: qPortalLockFloat 2s ease-in-out infinite alternate; }
         .q-portal-shackle {
             position: absolute; top: 0; left: 33px; width: 114px; height: 102px;
@@ -298,10 +296,6 @@
         footer.laser-burn-effect { position: absolute !important; bottom: 0 !important; left: 0 !important; width: 100% !important; padding: 0.5rem 1rem; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(8px); border-top: 1px solid rgba(255, 255, 255, 0.2); text-align: center; color: #ffffff; font-size: clamp(0.7rem, 1.2vw, 0.85rem); z-index: 100; transition: filter 0.5s ease; }
         footer p { color: #e2e8f0; }
 
-        /* ═══════════════════════════════════════════════════════════
-           ESCENA FINAL — Clonada de index03V
-           ═══════════════════════════════════════════════════════════ */
-
         #completion-message {
             position: fixed;
             top: 13%;
@@ -325,14 +319,8 @@
             clip-path: inset(0 100% 0 0);
         }
 
-        #completion-message.active-laser {
-            opacity: 1;
-        }
-
-        #completion-message.revealed {
-            opacity: 1;
-            clip-path: inset(0 0 0 0);
-        }
+        #completion-message.active-laser { opacity: 1; }
+        #completion-message.revealed { opacity: 1; clip-path: inset(0 0 0 0); }
 
         #phrase-canvas {
             position: fixed;
@@ -354,16 +342,6 @@
             transition: filter 0.8s ease, opacity 0.8s ease;
         }
 
-
-        /* ═══════════════════════════════════════════════════════════════════════
-           ADAPTACIÓN A CUALQUIER PANTALLA
-           Marco de referencia: 1600 × 900 px (16:9).
-             --k     «1 píxel de referencia» = min(ancho/1600, alto/900). En 1600×900 vale 1px.
-             --f     factor de seguridad (1 = normal). El script lo baja solo si algo no cupiera.
-             --app-h alto realmente visible (corrige las barras de los navegadores móviles).
-           Resultado: nada se desplaza; encabezado, tarjeta, pie, modales y submodales
-           quedan siempre dentro del marco visible del dispositivo.
-           ═══════════════════════════════════════════════════════════════════════ */
         :root {
             --app-h: 100vh;
             --f: 1;
@@ -378,7 +356,6 @@
             --ov-y: max(6px, calc(4 * var(--vh1)));
             --win-h: calc(var(--app-h) - 2 * var(--ov-y));
             --win-w: calc(100vw - 2 * var(--ov-x));
-            /* ancho máximo de los modales: la proporción del marco 1600×900, o todo el ancho disponible en pantallas más pequeñas */
             --win-max: max(calc(1500 * var(--k)), min(100vw, 1100px));
             --card-fs: calc(clamp(13px, min(4.6vw, 4.4 * var(--vh1)), 25.6px) * var(--f));
             --card-padv: clamp(10px, min(3.2vw, 3.4 * var(--vh1)), 32px);
@@ -389,7 +366,6 @@
         }
         @supports (height: 100dvh) { :root { --app-h: 100dvh; } }
         @media (max-width: 520px) { :root { --card-lines: 3; } }
-        /* Pantallas pequeñas: los modales aprovechan casi todo el marco visible */
         @media (max-width: 600px) { :root { --ov-x: max(6px, 3vw); } }
         @media (max-width: 600px), (max-height: 520px) { :root { --ov-y: max(6px, calc(2.6 * var(--vh1))); } }
 
@@ -397,12 +373,10 @@
         body { height: var(--app-h); min-height: 0; overflow: hidden; }
         html.stage-scroll body { height: auto; min-height: var(--app-h); overflow-x: hidden; overflow-y: auto; }
 
-        /* Capas de fondo y efectos: siempre del tamaño exacto de lo visible */
         .crt-scanlines, #bg-layer, .cursor-light-glow, #matrix-canvas, #glitch-overlay, #intro-overlay, #phrase-canvas { top: 0; left: 0; width: 100%; height: var(--app-h); }
-        #bg-layer { background-attachment: scroll; }
+        #bg-layer { background-attachment: scroll; background-repeat: no-repeat; background-size: cover; background-position: center center; }
         #glitch-img { max-width: 55vw; max-height: calc(var(--app-h) * 0.55); }
 
-        /* ── Barra superior (pantallas pequeñas: dentro del flujo, sin encimarse) ── */
         .top-bar { position: relative; flex: none; width: 100%; padding: clamp(5px, calc(1.3 * var(--vh1)), 12px) clamp(10px, 3vw, 28px); }
         .top-bar-container { flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 14px; }
         .brand-logo { font-size: calc(clamp(12px, 3.3vw, 16px) * var(--f)); }
@@ -411,13 +385,11 @@
         #audio-toggle, #fullscreen-toggle { padding: 0.38em 0.95em; white-space: nowrap; }
         @media (min-width: 600px) { .top-bar-container { flex-wrap: nowrap; justify-content: space-between; } .nav-links { justify-content: flex-end; } }
 
-        /* ── Encabezado: el hueco entre el título y «QUIMERA» es flexible (antes eran 30rem fijos) ── */
         header { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1100px; justify-content: space-between; padding: 2px clamp(10px, 3vw, 32px) 0; }
         #header-line1 { font-size: calc(clamp(17px, min(6.4vw, 7.4 * var(--vh1)), 56px) * var(--f)); transform: none; padding-top: 0.1em; -webkit-text-stroke-width: max(0.6px, 0.0268em); }
         .arrow-02-text { margin: 0; }
         #word-quimera { font-size: calc(clamp(28px, min(13vw, 12 * var(--vh1)), 96px) * var(--f)); -webkit-text-stroke-width: max(0.6px, 0.0157em); }
 
-        /* ── Tarjeta central ── */
         main { flex: none; padding: 0 clamp(10px, 3vw, 32px) var(--main-pb); min-height: calc(var(--card-h2) + var(--main-pb)); }
         .seq-card { max-width: min(600px, 100%); padding: var(--card-padv) clamp(14px, 5vw, 48px); transform: translateY(var(--card-ty)); }
         .seq-card h2 { font-size: var(--card-fs); min-height: 1.4em; }
@@ -426,17 +398,12 @@
         @keyframes tvTurnOnCard { 0% { transform: translateY(var(--card-ty)) scale(0, 0); opacity: 0; filter: brightness(10); } 40% { transform: translateY(var(--card-ty)) scale(0.001, 0.005); opacity: 1; filter: brightness(5); } 70% { transform: translateY(var(--card-ty)) scale(1, 0.005); opacity: 1; filter: brightness(2); } 100% { transform: translateY(var(--card-ty)) scale(1, 1); opacity: 1; filter: brightness(1); } }
         @keyframes tvTurnOffCard { 0% { transform: translateY(var(--card-ty)) scale(1, 1); opacity: 1; filter: brightness(1); } 40% { transform: translateY(var(--card-ty)) scale(1, 0.005); opacity: 1; filter: brightness(2); } 70% { transform: translateY(var(--card-ty)) scale(0.001, 0.005); opacity: 1; filter: brightness(5); } 100% { transform: translateY(var(--card-ty)) scale(0, 0); opacity: 0; filter: brightness(10); } }
 
-        /* ── Pie de página: dentro del flujo (ya no flota sobre el contenido) ── */
         footer.laser-burn-effect { position: relative !important; bottom: auto !important; left: auto !important; width: 100% !important; flex: none; margin: 0; padding: clamp(4px, calc(1 * var(--vh1)), 8px) clamp(8px, 2vw, 16px); font-size: calc(clamp(9.5px, min(2.6vw, 3.4 * var(--vh1)), 13.6px) * var(--f)); }
         footer p { line-height: 1.45; }
 
-        /* ── Palabra final (portal) ── */
         #word-quimera-container.final-portal-active #word-quimera { font-size: clamp(28px, min(15vw, 13 * var(--vh1)), 96px); }
-
-        /* ── Escena final ── */
         #completion-message { font-size: clamp(11px, min(3.4vw, 3.6 * var(--vh1)), 23.2px); width: min(1140px, 94vw); top: 13%; line-height: 1.7; }
 
-        /* ═════ Pantallas amplias (≥ 960×540): composición idéntica al marco 1600×900, escalada ═════ */
         @media (min-width: 960px) and (min-height: 540px) {
             :root {
                 --card-fs: max(13px, calc(25.6 * var(--ks)));
@@ -462,9 +429,6 @@
             #completion-message { font-size: calc(23.2 * var(--k)); width: min(calc(1140 * var(--k)), 94vw); line-height: 1.85; }
         }
 
-        /* ═════ Modales y submodales: el texto se mide y se acomoda para caber completo ═════
-           --cp (0 → 1) = «holgura»: 1 con letra de 24px (como el original), 0 con letra de 10px.
-           Los espacios internos (márgenes, rellenos, interlineado) se encogen junto con la letra. */
         .modal-overlay, .submodal-overlay { top: 0; left: 0; width: 100%; height: var(--app-h); padding: var(--ov-y) var(--ov-x); }
         .modal-window, .submodal-window { max-width: min(var(--win-w), var(--win-max)); max-height: var(--win-h); }
         .submodal-window { max-width: var(--win-w); padding: var(--sp); }
@@ -476,10 +440,8 @@
         .modal-scroll-wrapper { --fit: 1; --lz: 1; --tr: 1; --cp: 1; font-size: calc(var(--mb) * var(--fit)); line-height: calc(1.34 + 0.46 * var(--cp)); padding: calc((0.7 + 1.3 * var(--cp)) * 1em) min(calc((1.2 + 0.8 * var(--cp)) * 1em), 5vw); max-height: calc(var(--win-h) - 2px); overflow-x: hidden; overflow-y: auto; }
         .submodal-text-window .modal-scroll-wrapper { max-height: calc(var(--win-h) - 2 * var(--sp) - 2px); }
         .modal-scroll-wrapper.q-portal-vaporize { overflow: hidden; }
-        /* Cuando todo el texto ya cabe, no hay nada que desplazar: sin barras ni parpadeos durante los destellos láser */
         .modal-scroll-wrapper.fit-ok { overflow-y: hidden; }
         .modal-scroll-wrapper.fitting, .modal-scroll-wrapper.fitting * { transition: none !important; }
-        /* Al medir, los destellos láser decorativos no cuentan como contenido (sobresalen unos píxeles y falsearían la medida) */
         .modal-scroll-wrapper.fitting .laser-burn-effect::before, .modal-scroll-wrapper.fitting .laser-burn-effect::after { display: none !important; }
         @media (max-width: 700px), (max-height: 520px) { .modal-scroll-wrapper { --tr: 0.78; } }
         .modal-title { font-size: calc(2em * var(--tr)); margin-bottom: calc((0.3 + 0.2 * var(--cp)) * 1em); padding-bottom: calc((0.1 + 0.07 * var(--cp)) * 1em); min-height: 0.83em; line-height: calc(1.2 + 0.4 * var(--cp)); -webkit-text-stroke-width: max(0.4px, 0.0167em); }
@@ -489,10 +451,8 @@
         .process-flow { font-size: 1em; padding: calc((0.4 + 0.27 * var(--cp)) * 1em) 1em; margin: calc((0.5 + 0.5 * var(--cp)) * 1em) 0; }
         .modal-close-wrapper { font-size: 1em; margin-top: calc((0.5 + 0.5 * var(--cp)) * 1em); min-height: 1.33em; }
         .continuar-btn { font-size: 1em; padding: 0.33em 1.2em; }
-        /* Último recurso (pantallas diminutas): si ni a la letra mínima cupiera, el texto se desplaza dentro del modal y el botón CONTINUAR queda fijo, siempre a la vista */
         .modal-scroll-wrapper.must-scroll .modal-close-wrapper { position: sticky; bottom: 0; margin-top: 0.3em; padding: 0.4em 0 0.15em; background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 60%, rgba(0, 0, 0, 0)); }
 
-        /* Minijuego de calibración */
         .cal-intro { font-size: 1em; margin-bottom: calc((0.4 + 0.35 * var(--cp)) * 1em); }
         .cal-concepts-section { margin-bottom: calc((0.5 + 0.6 * var(--cp)) * 1em); }
         .cal-concepts-title { font-size: 1em; margin-bottom: calc((0.2 + 0.13 * var(--cp)) * 1em); }
@@ -509,10 +469,8 @@
         .cal-giant-lock-msg { font-size: 1.2em; margin-top: 1.4em; }
         .holo-lock, .q-portal-lock { zoom: var(--lz, 1); }
 
-        /* Último recurso (pantallas diminutas): si aun así no cupiera, se permite desplazar */
         html.stage-scroll header { min-height: auto; }
 
-        /* prefers-reduced-motion — respeta accesibilidad */
         @media (prefers-reduced-motion: reduce) {
             .hologram-mode { animation: none !important; text-shadow: 0 0 12px rgba(56, 189, 248, 0.7), 0 0 20px rgba(15, 118, 110, 0.5), 3px 3px 8px rgba(0, 0, 0, 0.8); }
             .holo-lock { animation: none !important; }
@@ -531,7 +489,6 @@
             }
         }
 
-        /* Force full motion override (?fullmotion) */
         html.force-full-motion .hologram-mode { animation: hologramNeonGlow 3s ease-in-out infinite alternate !important; }
         html.force-full-motion .holo-lock { animation: holoFloat 2s ease-in-out infinite alternate !important; }
         html.force-full-motion .q-portal-lock { animation: qPortalLockFloat 2s ease-in-out infinite alternate !important; }
@@ -631,9 +588,6 @@
         <p id="footer-text" data-text="&bull; &copy; 2026 Instituto Quimera. &bull; Centro de Investigación, Docencia, Servicio y Difusión. &bull; Dr.C. Cesar Cerezo Camacho. &bull; Todos los derechos reservados. &bull;"></p>
     </footer>
 
-    <!-- ═══════════════════════════════════════════════════════════
-         ESCENA FINAL — Clonada de index03V
-         ═══════════════════════════════════════════════════════════ -->
     <p id="completion-message" class="laser-burn-effect">¡FELICIDADES NAVEGANTE, LO HAS CONSEGUIDO!
 HAS GANADO EL ACCESO AL ÚLTIMO DE LOS SIETE CÓDIGOS.
 GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
@@ -643,6 +597,15 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
         'use strict';
 
         const QUIMERA_PORTAL_URL = "https://quimerac3.github.io/QuimeraC3-Q/";
+
+        // Verifica y asegura la carga en memoria de la imagen de respaldo principal
+        (function ensureBackupBgLoaded() {
+            const probe = new Image();
+            probe.src = 'Quimera_MDQ.webp';
+            probe.onerror = () => {
+                console.warn('[Quimera] No se pudo cargar Quimera_MDQ.webp; revisa el nombre o ruta del archivo.');
+            };
+        })();
 
         window.addEventListener('pageshow', (event) => { if (event.persisted) window.location.reload(); });
 
@@ -944,7 +907,6 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                 if (el) el.classList.add('fade-out-element');
             });
 
-            // Mantener QUIMERA oculta mientras el último modal esté visible hasta que desaparezca
             const wordContainer = document.getElementById('word-quimera-container');
             if (wordContainer && !finalHyperlinkEnabled) {
                 wordContainer.classList.remove('hologram-mode');
@@ -1073,7 +1035,6 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
             let phraseLines = [phrase];
             const oneLine = widest(fontSize, phraseLines);
             if (oneLine > maxWidth && oneLine > 0) {
-                // Pantalla angosta: dos renglones permiten un tamaño mayor y legible.
                 const twoLines = ["CÓDIGO FINAL:", "17-09-05-19-04-01."];
                 let size = Math.min(58, Math.max(18, width * 0.085));
                 const w2 = widest(size, twoLines);
@@ -1321,9 +1282,6 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
             }, 750);
         }
 
-        /* ───────────────────────────────────────────────
-           Calibración
-           ─────────────────────────────────────────────── */
         const availableConcepts = ["SERVICIO", "INVESTIGACIÓN", "DIVULGACIÓN", "DOCENCIA"];
         const calLinesData = [
             { text: "Las ideas aplicadas, generan conocimiento.", correct: "INVESTIGACIÓN" },
@@ -1949,14 +1907,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
             }
         });
 
-        /* ═══════════════════════════════════════════════════════════════════════
-           ADAPTACIÓN A CUALQUIER PANTALLA (JS)
-           · setAppHeight: alto realmente visible (navegadores móviles sin soporte de dvh).
-           · fitStage:     reduce --f si el encabezado, la tarjeta o el pie no cupieran.
-           · fitModal:     mide cada modal/submodal y reduce el texto (o lo reparte en dos
-                           columnas en pantallas anchas) hasta que se vea completo.
-           ═══════════════════════════════════════════════════════════════════════ */
-        const fitMinPx = () => (Math.min(window.innerWidth, window.innerHeight) < 340 ? 9 : 10); // piso legible de la letra
+        const fitMinPx = () => (Math.min(window.innerWidth, window.innerHeight) < 340 ? 9 : 10);
         const rootEl = document.documentElement;
         const supportsDvh = !!(window.CSS && CSS.supports && CSS.supports('height', '100dvh'));
 
@@ -1972,7 +1923,6 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                 rootEl.classList.remove('stage-scroll');
                 let f = 1;
                 rootEl.style.setProperty('--f', '1');
-                // Se suman las alturas de lo que ocupa espacio en la página (los destellos láser decorativos no cuentan).
                 const flowOverflow = () => {
                     let sum = 0;
                     for (const el of document.body.children) {
@@ -2003,7 +1953,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                 if (!win) return;
                 const wrap = win.querySelector('.modal-scroll-wrapper');
                 if (!wrap || getComputedStyle(win).display === 'none') return;
-                wrap.classList.add('fitting'); // sin transiciones mientras se mide (si no, se medirían tamaños a medio animar)
+                wrap.classList.add('fitting');
                 const body = wrap.querySelector('.modal-body');
                 const canCols = !!body && !body.classList.contains('cal-intro') && !wrap.querySelector('.cal-giant-lock-container');
                 wrap.style.setProperty('--fit', '1');
@@ -2011,10 +1961,10 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                 wrap.style.setProperty('--cp', '1');
                 wrap.classList.remove('must-scroll', 'fit-ok');
                 if (body) body.classList.remove('cols-2');
-                const base = parseFloat(getComputedStyle(wrap).fontSize) || 24;   // letra con --fit = 1
-                const ref = Math.max(base, 24);                                    // letra máxima: la del original (24px) o, en pantallas grandes, su versión escalada
+                const base = parseFloat(getComputedStyle(wrap).fontSize) || 24;
+                const ref = Math.max(base, 24);
                 const minFit = Math.min(1, fitMinPx() / base);
-                const maxFit = ref / base;                                         // en pantallas chicas con espacio de sobra la letra puede crecer hasta 24px
+                const maxFit = ref / base;
                 const apply = (fit, cols) => {
                     wrap.style.setProperty('--fit', fit.toFixed(4));
                     wrap.style.setProperty('--lz', Math.max(0.4, Math.min(1, (base * fit) / 24)).toFixed(3));
@@ -2055,14 +2005,12 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
             }
         }
 
-        /* Red de seguridad: si algo hace crecer el contenido después de ajustarlo (una tipografía que carga tarde,
-           un mensaje nuevo…) y ya no cabe, se vuelve a ajustar de inmediato. */
         const growthRO = window.ResizeObserver ? new ResizeObserver(() => {
             [modalWindow, calibrationModalWindow, subModalTextWindow].forEach((w) => {
                 if (!w || getComputedStyle(w).display === 'none') return;
                 const wr = w.querySelector('.modal-scroll-wrapper');
                 if (!wr || wr.classList.contains('fitting') || wr.classList.contains('must-scroll')) return;
-                wr.classList.add('fitting');                       // sin destellos láser decorativos al medir
+                wr.classList.add('fitting');
                 const grew = wr.scrollHeight > wr.clientHeight + 1;
                 wr.classList.remove('fitting');
                 if (grew) fitModal(w);
@@ -2085,11 +2033,9 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
             if (subModal.classList.contains('show') && subModalTextWindow.style.display === 'block') fitModal(subModalTextWindow);
         }
 
-        /* El minijuego cambia de contenido (mensajes de estado, candado gigante): se reajusta solo */
         (function watchCalibration() {
             const calWrap = document.getElementById('cal-scroll-wrapper');
             if (!calWrap || !window.MutationObserver) return;
-            // Se reajusta en cuanto cambia el contenido (antes de que el navegador dibuje el siguiente cuadro): sin parpadeos.
             new MutationObserver(() => fitModal(calibrationModalWindow)).observe(calWrap, { childList: true, subtree: true, characterData: true });
         })();
 
@@ -2115,14 +2061,12 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
         window.addEventListener('resize', onViewportChange);
         window.addEventListener('orientationchange', () => setTimeout(onViewportChange, 120));
 
-        /* Nada debe desplazar la página (p. ej. el foco o la búsqueda del navegador) */
         function resetStageScroll() {
             if (rootEl.classList.contains('stage-scroll')) return;
             if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
         }
         window.addEventListener('scroll', resetStageScroll, { passive: true });
 
-        /* Si el dispositivo no admite pantalla completa (p. ej. iPhone), se oculta el botón */
         (function hideFullscreenIfUnsupported() {
             const de = document.documentElement;
             const supported = !!(de.requestFullscreen || de.webkitRequestFullscreen || de.msRequestFullscreen);
