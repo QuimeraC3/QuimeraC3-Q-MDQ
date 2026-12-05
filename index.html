@@ -446,7 +446,6 @@
         @media (max-width: 700px), (max-height: 520px) { .modal-scroll-wrapper { --tr: 0.78; } }
         .modal-title { font-size: calc(2em * var(--tr)); margin-bottom: calc((0.3 + 0.2 * var(--cp)) * 1em); padding-bottom: calc((0.1 + 0.07 * var(--cp)) * 1em); min-height: 0.83em; line-height: calc(1.2 + 0.4 * var(--cp)); -webkit-text-stroke-width: max(0.4px, 0.0167em); }
         .modal-body { font-size: 1em; line-height: calc(1.34 + 0.46 * var(--cp)); margin-bottom: calc((0.35 + 0.32 * var(--cp)) * 1em); min-height: 0; }
-        .modal-body.cols-2 { column-count: 2; column-gap: 2.4em; column-rule: 1px solid rgba(255, 255, 255, 0.2); }
         .modal-body a { font-size: 1em; }
         .process-flow { font-size: 1em; padding: calc((0.4 + 0.27 * var(--cp)) * 1em) 1em; margin: calc((0.5 + 0.5 * var(--cp)) * 1em) 0; }
         .modal-close-wrapper { font-size: 1em; margin-top: calc((0.5 + 0.5 * var(--cp)) * 1em); min-height: 1.33em; }
@@ -1954,45 +1953,36 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                 const wrap = win.querySelector('.modal-scroll-wrapper');
                 if (!wrap || getComputedStyle(win).display === 'none') return;
                 wrap.classList.add('fitting');
-                const body = wrap.querySelector('.modal-body');
-                const canCols = !!body && !body.classList.contains('cal-intro') && !wrap.querySelector('.cal-giant-lock-container');
                 wrap.style.setProperty('--fit', '1');
                 wrap.style.setProperty('--lz', '1');
                 wrap.style.setProperty('--cp', '1');
                 wrap.classList.remove('must-scroll', 'fit-ok');
-                if (body) body.classList.remove('cols-2');
                 const base = parseFloat(getComputedStyle(wrap).fontSize) || 24;
                 const ref = Math.max(base, 24);
                 const minFit = Math.min(1, fitMinPx() / base);
                 const maxFit = ref / base;
-                const apply = (fit, cols) => {
+                const apply = (fit) => {
                     wrap.style.setProperty('--fit', fit.toFixed(4));
                     wrap.style.setProperty('--lz', Math.max(0.4, Math.min(1, (base * fit) / 24)).toFixed(3));
                     wrap.style.setProperty('--cp', Math.max(0, Math.min(1, (base * fit - 10) / 14)).toFixed(3));
-                    if (body && canCols) body.classList.toggle('cols-2', !!cols);
                 };
                 const over = () => wrap.scrollHeight - wrap.clientHeight;
-                const solve = (cols) => {
-                    apply(maxFit, cols);
-                    if (over() <= 0) return { fit: maxFit, ok: true, cols };
-                    apply(minFit, cols);
+                const solve = () => {
+                    apply(maxFit);
+                    if (over() <= 0) return { fit: maxFit, ok: true };
+                    apply(minFit);
                     const o = over();
-                    if (o > 0) return { fit: minFit, ok: false, cols, o };
+                    if (o > 0) return { fit: minFit, ok: false, o };
                     let lo = minFit, hi = maxFit;
                     for (let i = 0; i < 11; i++) {
                         const mid = (lo + hi) / 2;
-                        apply(mid, cols);
+                        apply(mid);
                         if (over() <= 0) lo = mid; else hi = mid;
                     }
-                    return { fit: lo, ok: true, cols };
+                    return { fit: lo, ok: true };
                 };
-                let best = solve(false);
-                if (canCols && wrap.clientWidth >= 440 && (!best.ok || best.fit * base < 0.82 * ref)) {
-                    const two = solve(true);
-                    if (two.ok && (!best.ok || two.fit > best.fit * 1.1)) best = two;
-                    else if (!two.ok && !best.ok && two.o < best.o) best = two;
-                }
-                apply(best.fit, best.cols);
+                const best = solve();
+                apply(best.fit);
                 wrap.classList.toggle('must-scroll', over() > 0);
                 wrap.classList.toggle('fit-ok', over() <= 0);
                 wrap.scrollTop = 0;
