@@ -354,33 +354,163 @@
             transition: filter 0.8s ease, opacity 0.8s ease;
         }
 
-        @media (max-width: 900px) {
-            body { height: auto; overflow-y: auto; overflow-x: hidden; }
-            #bg-layer { height: 100%; background-attachment: scroll; }
-            .top-bar { position: relative !important; flex-direction: column; gap: 0.5rem; padding: 1rem; text-align: center; }
-            .top-bar-container { flex-direction: column; gap: 0.8rem; }
-            .nav-links { justify-content: center; gap: 0.8rem; }
-            header { padding: 2rem 1rem 1rem 1rem; }
-            #word-quimera-container.final-portal-active #word-quimera {
-                font-size: clamp(2.1rem, 10vw, 4.2rem) !important;
-                letter-spacing: 0.03em !important;
-                white-space: nowrap !important;
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           ADAPTACIÓN A CUALQUIER PANTALLA
+           Marco de referencia: 1600 × 900 px (16:9).
+             --k     «1 píxel de referencia» = min(ancho/1600, alto/900). En 1600×900 vale 1px.
+             --f     factor de seguridad (1 = normal). El script lo baja solo si algo no cupiera.
+             --app-h alto realmente visible (corrige las barras de los navegadores móviles).
+           Resultado: nada se desplaza; encabezado, tarjeta, pie, modales y submodales
+           quedan siempre dentro del marco visible del dispositivo.
+           ═══════════════════════════════════════════════════════════════════════ */
+        :root {
+            --app-h: 100vh;
+            --f: 1;
+            --k: min(100vw / 1600, var(--app-h) / 900);
+            --ks: calc(var(--k) * var(--f));
+            --vh1: calc(var(--app-h) / 100);
+            --vmin: min(1vw, var(--vh1));
+            --mb: max(14px, calc(24 * var(--k)));
+            --sm: clamp(6px, calc(2 * var(--vmin)), 24px);
+            --sp: clamp(10px, calc(4.4 * var(--vmin)), 40px);
+            --ov-x: max(6px, 4vw);
+            --ov-y: max(6px, calc(4 * var(--vh1)));
+            --win-h: calc(var(--app-h) - 2 * var(--ov-y));
+            --win-w: calc(100vw - 2 * var(--ov-x));
+            /* ancho máximo de los modales: la proporción del marco 1600×900, o todo el ancho disponible en pantallas más pequeñas */
+            --win-max: max(calc(1500 * var(--k)), min(100vw, 1100px));
+            --card-fs: calc(clamp(13px, min(4.6vw, 4.4 * var(--vh1)), 25.6px) * var(--f));
+            --card-padv: clamp(10px, min(3.2vw, 3.4 * var(--vh1)), 32px);
+            --card-ty: clamp(5px, calc(2.2 * var(--vh1)), 20px);
+            --card-lines: 2;
+            --main-pb: calc(var(--card-ty) + 12px);
+            --card-h2: calc(var(--card-lines) * 1.6 * var(--card-fs) + 2 * var(--card-padv) + 2px);
+        }
+        @supports (height: 100dvh) { :root { --app-h: 100dvh; } }
+        @media (max-width: 520px) { :root { --card-lines: 3; } }
+        /* Pantallas pequeñas: los modales aprovechan casi todo el marco visible */
+        @media (max-width: 600px) { :root { --ov-x: max(6px, 3vw); } }
+        @media (max-width: 600px), (max-height: 520px) { :root { --ov-y: max(6px, calc(2.6 * var(--vh1))); } }
+
+        html { height: 100%; background: #000; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; }
+        body { height: var(--app-h); min-height: 0; overflow: hidden; }
+        html.stage-scroll body { height: auto; min-height: var(--app-h); overflow-x: hidden; overflow-y: auto; }
+
+        /* Capas de fondo y efectos: siempre del tamaño exacto de lo visible */
+        .crt-scanlines, #bg-layer, .cursor-light-glow, #matrix-canvas, #glitch-overlay, #intro-overlay, #phrase-canvas { top: 0; left: 0; width: 100%; height: var(--app-h); }
+        #bg-layer { background-attachment: scroll; }
+        #glitch-img { max-width: 55vw; max-height: calc(var(--app-h) * 0.55); }
+
+        /* ── Barra superior (pantallas pequeñas: dentro del flujo, sin encimarse) ── */
+        .top-bar { position: relative; flex: none; width: 100%; padding: clamp(5px, calc(1.3 * var(--vh1)), 12px) clamp(10px, 3vw, 28px); }
+        .top-bar-container { flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 14px; }
+        .brand-logo { font-size: calc(clamp(12px, 3.3vw, 16px) * var(--f)); }
+        .nav-links { gap: clamp(6px, 1.6vw, 14px); justify-content: center; }
+        .nav-links a { font-size: calc(clamp(11px, 2.9vw, 14.4px) * var(--f)); }
+        #audio-toggle, #fullscreen-toggle { padding: 0.38em 0.95em; white-space: nowrap; }
+        @media (min-width: 600px) { .top-bar-container { flex-wrap: nowrap; justify-content: space-between; } .nav-links { justify-content: flex-end; } }
+
+        /* ── Encabezado: el hueco entre el título y «QUIMERA» es flexible (antes eran 30rem fijos) ── */
+        header { flex: 1 1 auto; min-height: 0; width: 100%; max-width: 1100px; justify-content: space-between; padding: 2px clamp(10px, 3vw, 32px) 0; }
+        #header-line1 { font-size: calc(clamp(17px, min(6.4vw, 7.4 * var(--vh1)), 56px) * var(--f)); transform: none; padding-top: 0.1em; -webkit-text-stroke-width: max(0.6px, 0.0268em); }
+        .arrow-02-text { margin: 0; }
+        #word-quimera { font-size: calc(clamp(28px, min(13vw, 12 * var(--vh1)), 96px) * var(--f)); -webkit-text-stroke-width: max(0.6px, 0.0157em); }
+
+        /* ── Tarjeta central ── */
+        main { flex: none; padding: 0 clamp(10px, 3vw, 32px) var(--main-pb); min-height: calc(var(--card-h2) + var(--main-pb)); }
+        .seq-card { max-width: min(600px, 100%); padding: var(--card-padv) clamp(14px, 5vw, 48px); transform: translateY(var(--card-ty)); }
+        .seq-card h2 { font-size: var(--card-fs); min-height: 1.4em; }
+        .seq-card:hover { transform: translateY(var(--card-ty)) scale(1.05); }
+        .card-progress { font-size: max(8px, calc(8.8 * var(--ks))); }
+        @keyframes tvTurnOnCard { 0% { transform: translateY(var(--card-ty)) scale(0, 0); opacity: 0; filter: brightness(10); } 40% { transform: translateY(var(--card-ty)) scale(0.001, 0.005); opacity: 1; filter: brightness(5); } 70% { transform: translateY(var(--card-ty)) scale(1, 0.005); opacity: 1; filter: brightness(2); } 100% { transform: translateY(var(--card-ty)) scale(1, 1); opacity: 1; filter: brightness(1); } }
+        @keyframes tvTurnOffCard { 0% { transform: translateY(var(--card-ty)) scale(1, 1); opacity: 1; filter: brightness(1); } 40% { transform: translateY(var(--card-ty)) scale(1, 0.005); opacity: 1; filter: brightness(2); } 70% { transform: translateY(var(--card-ty)) scale(0.001, 0.005); opacity: 1; filter: brightness(5); } 100% { transform: translateY(var(--card-ty)) scale(0, 0); opacity: 0; filter: brightness(10); } }
+
+        /* ── Pie de página: dentro del flujo (ya no flota sobre el contenido) ── */
+        footer.laser-burn-effect { position: relative !important; bottom: auto !important; left: auto !important; width: 100% !important; flex: none; margin: 0; padding: clamp(4px, calc(1 * var(--vh1)), 8px) clamp(8px, 2vw, 16px); font-size: calc(clamp(9.5px, min(2.6vw, 3.4 * var(--vh1)), 13.6px) * var(--f)); }
+        footer p { line-height: 1.45; }
+
+        /* ── Palabra final (portal) ── */
+        #word-quimera-container.final-portal-active #word-quimera { font-size: clamp(28px, min(15vw, 13 * var(--vh1)), 96px); }
+
+        /* ── Escena final ── */
+        #completion-message { font-size: clamp(11px, min(3.4vw, 3.6 * var(--vh1)), 23.2px); width: min(1140px, 94vw); top: 13%; line-height: 1.7; }
+
+        /* ═════ Pantallas amplias (≥ 960×540): composición idéntica al marco 1600×900, escalada ═════ */
+        @media (min-width: 960px) and (min-height: 540px) {
+            :root {
+                --card-fs: max(13px, calc(25.6 * var(--ks)));
+                --card-padv: calc(32 * var(--ks));
+                --card-ty: calc(20 * var(--ks));
+                --card-lines: 2;
+                --main-pb: calc(33.3 * var(--ks));
             }
-            #word-quimera-container.final-portal-active .quimera-portal-link:hover #word-quimera {
-                transform: none;
-            }
-            .submodal-close { top: 8px; right: 8px; width: 36px; height: 36px; font-size: 1.35rem; }
-            footer.laser-burn-effect { position: relative !important; margin-top: 1.5rem; padding: 1rem; bottom: auto !important; left: auto !important; }
+            .top-bar { position: absolute; top: 0; left: 0; padding: calc(13.6 * var(--ks)) calc(32 * var(--ks)); }
+            .top-bar-container { flex-wrap: nowrap; justify-content: space-between; gap: 0; }
+            .brand-logo { font-size: max(11px, calc(16 * var(--ks))); }
+            .nav-links { gap: calc(20 * var(--ks)); }
+            .nav-links a { font-size: max(11px, calc(14.4 * var(--ks))); }
+            #audio-toggle, #fullscreen-toggle { padding: calc(5.6 * var(--ks)) calc(14.4 * var(--ks)); }
+            header { max-width: calc(1100 * var(--ks)); padding: calc(0.32 * var(--ks)) calc(32 * var(--ks)) 0; }
+            #header-line1 { font-size: calc(56 * var(--ks)); transform: translateY(calc(-16 * var(--ks))); padding-top: 0.2em; }
+            #word-quimera { font-size: calc(96 * var(--ks)); }
+            main { margin-top: calc(-9 * var(--ks)); padding: 0 calc(32 * var(--ks)) var(--main-pb); }
+            .seq-card { max-width: calc(600 * var(--ks)); padding: var(--card-padv) calc(48 * var(--ks)); }
+            footer.laser-burn-effect { padding: calc(8 * var(--ks)) calc(16 * var(--ks)); font-size: max(10px, calc(13.6 * var(--ks))); }
+            footer p { line-height: 1.6; }
+            #word-quimera-container.final-portal-active #word-quimera { font-size: calc(96 * var(--k)); }
+            #completion-message { font-size: calc(23.2 * var(--k)); width: min(calc(1140 * var(--k)), 94vw); line-height: 1.85; }
         }
 
-        @media (max-width: 650px) {
-            #completion-message {
-                top: 11%;
-                width: 92vw;
-                font-size: clamp(0.78rem, 2.85vw, 1.02rem);
-                line-height: 1.75;
-            }
-        }
+        /* ═════ Modales y submodales: el texto se mide y se acomoda para caber completo ═════
+           --cp (0 → 1) = «holgura»: 1 con letra de 24px (como el original), 0 con letra de 10px.
+           Los espacios internos (márgenes, rellenos, interlineado) se encogen junto con la letra. */
+        .modal-overlay, .submodal-overlay { top: 0; left: 0; width: 100%; height: var(--app-h); padding: var(--ov-y) var(--ov-x); }
+        .modal-window, .submodal-window { max-width: min(var(--win-w), var(--win-max)); max-height: var(--win-h); }
+        .submodal-window { max-width: var(--win-w); padding: var(--sp); }
+        .submodal-window.ecq-clean-mode { padding: var(--sp); }
+        .submodal-text-window { width: min(calc(var(--win-w) - 2 * var(--sp)), var(--win-max)); max-width: 100%; max-height: calc(var(--win-h) - 2 * var(--sp)); }
+        #submodal-img { max-width: calc(var(--win-w) - 2 * var(--sp) - 2px); max-height: calc(var(--win-h) - 2 * var(--sp) - 2px); }
+        .submodal-close { top: 8px; right: 8px; width: clamp(32px, calc(4.6 * var(--vmin)), 42px); height: clamp(32px, calc(4.6 * var(--vmin)), 42px); font-size: clamp(1.15rem, calc(1.6 * var(--vmin)), 1.6rem); }
+
+        .modal-scroll-wrapper { --fit: 1; --lz: 1; --tr: 1; --cp: 1; font-size: calc(var(--mb) * var(--fit)); line-height: calc(1.34 + 0.46 * var(--cp)); padding: calc((0.7 + 1.3 * var(--cp)) * 1em) min(calc((1.2 + 0.8 * var(--cp)) * 1em), 5vw); max-height: calc(var(--win-h) - 2px); overflow-x: hidden; overflow-y: auto; }
+        .submodal-text-window .modal-scroll-wrapper { max-height: calc(var(--win-h) - 2 * var(--sp) - 2px); }
+        .modal-scroll-wrapper.q-portal-vaporize { overflow: hidden; }
+        /* Cuando todo el texto ya cabe, no hay nada que desplazar: sin barras ni parpadeos durante los destellos láser */
+        .modal-scroll-wrapper.fit-ok { overflow-y: hidden; }
+        .modal-scroll-wrapper.fitting, .modal-scroll-wrapper.fitting * { transition: none !important; }
+        /* Al medir, los destellos láser decorativos no cuentan como contenido (sobresalen unos píxeles y falsearían la medida) */
+        .modal-scroll-wrapper.fitting .laser-burn-effect::before, .modal-scroll-wrapper.fitting .laser-burn-effect::after { display: none !important; }
+        @media (max-width: 700px), (max-height: 520px) { .modal-scroll-wrapper { --tr: 0.78; } }
+        .modal-title { font-size: calc(2em * var(--tr)); margin-bottom: calc((0.3 + 0.2 * var(--cp)) * 1em); padding-bottom: calc((0.1 + 0.07 * var(--cp)) * 1em); min-height: 0.83em; line-height: calc(1.2 + 0.4 * var(--cp)); -webkit-text-stroke-width: max(0.4px, 0.0167em); }
+        .modal-body { font-size: 1em; line-height: calc(1.34 + 0.46 * var(--cp)); margin-bottom: calc((0.35 + 0.32 * var(--cp)) * 1em); min-height: 0; }
+        .modal-body.cols-2 { column-count: 2; column-gap: 2.4em; column-rule: 1px solid rgba(255, 255, 255, 0.2); }
+        .modal-body a { font-size: 1em; }
+        .process-flow { font-size: 1em; padding: calc((0.4 + 0.27 * var(--cp)) * 1em) 1em; margin: calc((0.5 + 0.5 * var(--cp)) * 1em) 0; }
+        .modal-close-wrapper { font-size: 1em; margin-top: calc((0.5 + 0.5 * var(--cp)) * 1em); min-height: 1.33em; }
+        .continuar-btn { font-size: 1em; padding: 0.33em 1.2em; }
+        /* Último recurso (pantallas diminutas): si ni a la letra mínima cupiera, el texto se desplaza dentro del modal y el botón CONTINUAR queda fijo, siempre a la vista */
+        .modal-scroll-wrapper.must-scroll .modal-close-wrapper { position: sticky; bottom: 0; margin-top: 0.3em; padding: 0.4em 0 0.15em; background: linear-gradient(to top, rgba(0, 0, 0, 0.85) 60%, rgba(0, 0, 0, 0)); }
+
+        /* Minijuego de calibración */
+        .cal-intro { font-size: 1em; margin-bottom: calc((0.4 + 0.35 * var(--cp)) * 1em); }
+        .cal-concepts-section { margin-bottom: calc((0.5 + 0.6 * var(--cp)) * 1em); }
+        .cal-concepts-title { font-size: 1em; margin-bottom: calc((0.2 + 0.13 * var(--cp)) * 1em); }
+        .cal-concepts-row { gap: calc((0.35 + 0.25 * var(--cp)) * 1em); }
+        .cal-concept-box { font-size: 0.73em; padding: calc((0.3 + 0.15 * var(--cp)) * 1em) calc((0.8 + 0.3 * var(--cp)) * 1em); }
+        .cal-target-lines { gap: calc((0.35 + 0.35 * var(--cp)) * 1em); max-width: 33em; }
+        .cal-row { gap: 0.67em; padding: calc((0.3 + 0.23 * var(--cp)) * 1em) calc((0.5 + 0.3 * var(--cp)) * 1em); }
+        .cal-target-slot { min-width: 8.5em; padding: calc((0.3 + 0.15 * var(--cp)) * 1em) 0.9em; font-size: 0.73em; }
+        .cal-line-text { font-size: 0.73em; min-width: 14em; }
+        .cal-reset-wrapper { margin-top: calc((0.5 + 0.7 * var(--cp)) * 1em); }
+        .cal-reset-btn { font-size: 0.8em; padding: calc((0.35 + 0.2 * var(--cp)) * 1em) 1.6em; }
+        .cal-status-msg { font-size: 1.33em; margin-top: 0.4em; min-height: 1.5em; line-height: 1.3; }
+        .cal-giant-lock-container { min-height: calc(var(--app-h) * 0.5); }
+        .cal-giant-lock-msg { font-size: 1.2em; margin-top: 1.4em; }
+        .holo-lock, .q-portal-lock { zoom: var(--lz, 1); }
+
+        /* Último recurso (pantallas diminutas): si aun así no cupiera, se permite desplazar */
+        html.stage-scroll header { min-height: auto; }
 
         /* prefers-reduced-motion — respeta accesibilidad */
         @media (prefers-reduced-motion: reduce) {
@@ -546,7 +676,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
         function saveFocus() { lastFocusedBeforeModal = document.activeElement; }
         function restoreFocus() {
             if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
-                lastFocusedBeforeModal.focus();
+                lastFocusedBeforeModal.focus({ preventScroll: true });
             }
             lastFocusedBeforeModal = null;
         }
@@ -565,11 +695,11 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
             const last = focusables[focusables.length - 1];
             if (!activeContainer.contains(document.activeElement)) {
                 e.preventDefault();
-                first.focus();
+                first.focus({ preventScroll: true });
                 return;
             }
-            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus({ preventScroll: true }); }
+            else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus({ preventScroll: true }); }
         });
 
         const glitchImages = ['glitch_01.webp','glitch_02.webp','glitch_03.webp','glitch_04.webp','glitch_05.webp','glitch_06.webp','glitch_07.webp','glitch_08.webp','glitch_09.webp','glitch_10.webp','glitch_11.webp','glitch_12.webp','glitch_13.webp','glitch_14.webp'];
@@ -934,14 +1064,32 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
             canvas.height = height;
 
             const measure = document.createElement('canvas').getContext('2d');
-            let fontSize = Math.min(Math.max(26, width * 0.039), 58);
-            measure.font = `900 ${fontSize}px 'Courier New', monospace`;
-            const measured = measure.measureText(phrase).width;
             const maxWidth = width * 0.92;
-            if (measured > maxWidth && measured > 0) {
-                fontSize = Math.floor(fontSize * (maxWidth / measured));
+            const widest = (size, lines) => {
+                measure.font = `900 ${size}px 'Courier New', monospace`;
+                return Math.max(...lines.map((ln) => measure.measureText(ln).width));
+            };
+            let fontSize = Math.min(Math.max(26, width * 0.039), 58);
+            let phraseLines = [phrase];
+            const oneLine = widest(fontSize, phraseLines);
+            if (oneLine > maxWidth && oneLine > 0) {
+                // Pantalla angosta: dos renglones permiten un tamaño mayor y legible.
+                const twoLines = ["CÓDIGO FINAL:", "17-09-05-19-04-01."];
+                let size = Math.min(58, Math.max(18, width * 0.085));
+                const w2 = widest(size, twoLines);
+                if (w2 > maxWidth && w2 > 0) size = Math.floor(size * (maxWidth / w2));
+                if (size > fontSize * 1.15) {
+                    phraseLines = twoLines;
+                    fontSize = size;
+                } else {
+                    fontSize = Math.floor(fontSize * (maxWidth / oneLine));
+                }
             }
             const phraseY = Math.min(height * 0.45, height - 45);
+            const lineStep = fontSize * 1.25;
+            const drawPhrase = (c, x, y) => {
+                phraseLines.forEach((ln, i) => c.fillText(ln, x, y + (i - (phraseLines.length - 1) / 2) * lineStep));
+            };
 
             if (useReducedMotion()) {
                 ctx.clearRect(0, 0, width, height);
@@ -951,7 +1099,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                 ctx.shadowBlur = 22;
                 ctx.shadowColor = '#38bdf8';
                 ctx.fillStyle = '#ffffff';
-                ctx.fillText(phrase, width / 2, phraseY);
+                drawPhrase(ctx, width / 2, phraseY);
                 canvas.style.opacity = '1';
                 return;
             }
@@ -964,7 +1112,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
             offCtx.textAlign = 'center';
             offCtx.textBaseline = 'middle';
             offCtx.fillStyle = '#ffffff';
-            offCtx.fillText(phrase, width / 2, phraseY);
+            drawPhrase(offCtx, width / 2, phraseY);
 
             const pixels = offCtx.getImageData(0, 0, width, height).data;
             const targets = [];
@@ -1063,9 +1211,9 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                         ctx.textAlign = 'center';
                         ctx.textBaseline = 'middle';
                         ctx.fillStyle = 'rgba(255, 40, 100, 0.55)';
-                        ctx.fillText(phrase, width / 2 - offset, phraseY);
+                        drawPhrase(ctx, width / 2 - offset, phraseY);
                         ctx.fillStyle = 'rgba(0, 240, 255, 0.55)';
-                        ctx.fillText(phrase, width / 2 + offset, phraseY);
+                        drawPhrase(ctx, width / 2 + offset, phraseY);
                         ctx.restore();
                     } else {
                         glitchDone = true;
@@ -1100,7 +1248,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                     ctx.fillStyle = `rgba(56, 189, 248, ${0.055 * pulse})`;
                     ctx.shadowBlur = 32 * pulse;
                     ctx.shadowColor = '#38bdf8';
-                    ctx.fillText(phrase, width / 2, phraseY);
+                    drawPhrase(ctx, width / 2, phraseY);
                     ctx.restore();
                 }
                 codeAnimationFrame = requestAnimationFrame(draw);
@@ -1118,6 +1266,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
             cardTitleContainer.classList.remove('revealed');
             cardTitleContainer.classList.add('active-laser');
             cardTitleText.textContent = text;
+            fitStage();
             updateCardProgress();
             centralCard.setAttribute('aria-label', `Avanzar al paso ${currentStep + 1} de ${storyData.length}: ${text}`);
             await new Promise(r => setTimeout(r, 600));
@@ -1136,12 +1285,13 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                 for (let block of contentData) {
                     const blockElem = document.createElement(block.type === 'flow' ? 'div' : 'p');
                     if (block.type === 'flow') { blockElem.className = 'process-flow laser-burn-effect'; }
-                    else { blockElem.className = 'laser-burn-effect'; blockElem.style.marginBottom = '1rem'; }
+                    else { blockElem.className = 'laser-burn-effect'; blockElem.style.marginBottom = 'calc((0.35 + 0.32 * var(--cp, 1)) * 1em)'; }
                     blockElem.innerHTML = block.text;
                     bodyElem.appendChild(blockElem);
                     elementsToAnimate.push(blockElem);
                 }
                 elementsToAnimate.push(closeElem);
+                fitModal(bodyElem.closest('.modal-window, .submodal-text-window'));
                 await new Promise(r => setTimeout(r, 100));
                 for (let el of elementsToAnimate) { el.classList.add('active-laser'); await new Promise(r => setTimeout(r, 250)); }
                 await new Promise(r => setTimeout(r, 600));
@@ -1196,7 +1346,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
             announce('Se ha abierto el minijuego de calibración del Ciclo de Quimera.');
             setTimeout(() => {
                 const first = document.querySelector('#cal-source-single-row [tabindex="0"]');
-                if (first) first.focus();
+                if (first) first.focus({ preventScroll: true });
             }, 450);
         }
 
@@ -1351,6 +1501,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                 row.appendChild(textSpan);
                 linesContainer.appendChild(row);
             });
+            fitModal(calibrationModalWindow);
         }
 
         function checkCalibrationComplete() {
@@ -1373,6 +1524,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                             <p class="cal-giant-lock-msg">¡CICLO CALIBRADO Y CANDADO ABIERTO!</p>
                             <p class="cal-giant-lock-msg">¡BIENVENIDOS AL CICLO DE QUIMERA!</p>
                         </div>`;
+                    fitModal(calibrationModalWindow);
                     scrollWrapper.classList.remove('q-portal-vaporize');
 
                     requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -1409,7 +1561,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                 animateModalContent(modalTitle, modalBody, modalCloseBtn, data.title, data.content)
                     .then(() => {
                         isModalBusy = false;
-                        setTimeout(() => modalCloseBtn.focus(), 50);
+                        setTimeout(() => modalCloseBtn.focus({ preventScroll: true }), 50);
                     })
                     .catch((err) => {
                         console.error('[Quimera] onCalibrationCompleted animation error:', err);
@@ -1444,7 +1596,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
 
                     await animateModalContent(modalTitle, modalBody, modalCloseBtn, data.title, data.content);
                     isModalBusy = false;
-                    setTimeout(() => modalCloseBtn.focus(), 50);
+                    setTimeout(() => modalCloseBtn.focus({ preventScroll: true }), 50);
                 } catch (err) {
                     console.error('[Quimera] card activate error:', err);
                     isModalBusy = false;
@@ -1483,7 +1635,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                     try { await updateCardTitleLaser(storyData[currentStep].title); } catch (err) { console.error(err); }
                     isCardBusy = false;
                     restoreFocus();
-                    setTimeout(() => centralCard.focus(), 50);
+                    setTimeout(() => centralCard.focus({ preventScroll: true }), 50);
                 } else {
                     centralCard.classList.add('tv-off-card');
                     prepareMatrixBackground();
@@ -1520,7 +1672,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
             subModalWindowBox.classList.add('tv-on');
             const triggerFadeIn = () => { setTimeout(() => { subImg.style.opacity = '1'; }, 100); };
             if (subImg.complete) triggerFadeIn(); else subImg.onload = triggerFadeIn;
-            setTimeout(() => subModalXBtn.focus(), 450);
+            setTimeout(() => subModalXBtn.focus({ preventScroll: true }), 450);
         }
 
         function startHelicoidalSequence() {
@@ -1538,7 +1690,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                     subModalWindowBox.classList.remove('ecq-clean-mode');
                     subModalWindowBox.classList.add('tv-on');
                     announce('Reproduciendo la secuencia del Modelo Helicoidal del Desarrollo del Conocimiento.');
-                    setTimeout(() => subModalXBtn.focus(), 450);
+                    setTimeout(() => subModalXBtn.focus({ preventScroll: true }), 450);
                     const images = ['01-borrador_T-P.webp', '02-Teoria-Preg.webp', '03-HECE.webp', '04-MHDC.webp'];
                     for (let i = 0; i < images.length; i++) {
                         if (!helicoidalSequenceRunning) return;
@@ -1588,7 +1740,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                 const formattedContent = paragraphs.map(text => ({ type: 'p', text }));
                 await animateModalContent(subModalTitle, subModalBody, subModalCloseBtn, "MODELO HELICOIDAL DEL DESARROLLO DEL CONOCIMIENTO.", formattedContent);
                 isSubModalBusy = false;
-                setTimeout(() => subModalCloseBtn.focus(), 50);
+                setTimeout(() => subModalCloseBtn.focus({ preventScroll: true }), 50);
             } catch (err) {
                 console.error('[Quimera] showHelicoidalTextWindow error:', err);
                 isSubModalBusy = false;
@@ -1611,7 +1763,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                 subImg.style.display = 'block';
                 subModalXBtn.style.display = 'block';
                 setTimeout(() => { subImg.style.opacity = '1'; }, 50);
-                setTimeout(() => subModalXBtn.focus(), 100);
+                setTimeout(() => subModalXBtn.focus({ preventScroll: true }), 100);
             }, 500);
         };
         subModalCloseBtn.addEventListener('click', (e) => { e.stopPropagation(); if (!isSubModalBusy) triggerHelicoidalTextClose(); });
@@ -1765,12 +1917,13 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                     wordQuimeraContainer.classList.remove('active-laser');
                     wordQuimeraContainer.classList.add('revealed', 'hologram-mode');
                     centralCard.style.display = 'block';
+                    fitStage();
                     cardTitleText.textContent = '';
                     centralCard.classList.add('tv-on-card');
                     await new Promise(r => setTimeout(r, 400));
                     await updateCardTitleLaser(storyData[0].title);
                     isCardBusy = false;
-                    setTimeout(() => centralCard.focus(), 50);
+                    setTimeout(() => centralCard.focus({ preventScroll: true }), 50);
                     const mainFooter = document.getElementById('main-footer');
                     const footerText = document.getElementById('footer-text');
                     footerText.textContent = footerText.dataset.text.replace('2026', new Date().getFullYear());
@@ -1795,6 +1948,192 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                 });
             }
         });
+
+        /* ═══════════════════════════════════════════════════════════════════════
+           ADAPTACIÓN A CUALQUIER PANTALLA (JS)
+           · setAppHeight: alto realmente visible (navegadores móviles sin soporte de dvh).
+           · fitStage:     reduce --f si el encabezado, la tarjeta o el pie no cupieran.
+           · fitModal:     mide cada modal/submodal y reduce el texto (o lo reparte en dos
+                           columnas en pantallas anchas) hasta que se vea completo.
+           ═══════════════════════════════════════════════════════════════════════ */
+        const fitMinPx = () => (Math.min(window.innerWidth, window.innerHeight) < 340 ? 9 : 10); // piso legible de la letra
+        const rootEl = document.documentElement;
+        const supportsDvh = !!(window.CSS && CSS.supports && CSS.supports('height', '100dvh'));
+
+        function setAppHeight() {
+            if (supportsDvh) { rootEl.style.removeProperty('--app-h'); return; }
+            rootEl.style.setProperty('--app-h', window.innerHeight + 'px');
+        }
+
+        function fitStage() {
+            try {
+                const header = document.querySelector('header');
+                if (!header) return;
+                rootEl.classList.remove('stage-scroll');
+                let f = 1;
+                rootEl.style.setProperty('--f', '1');
+                // Se suman las alturas de lo que ocupa espacio en la página (los destellos láser decorativos no cuentan).
+                const flowOverflow = () => {
+                    let sum = 0;
+                    for (const el of document.body.children) {
+                        if (!/^(NAV|HEADER|MAIN|FOOTER)$/.test(el.tagName)) continue;
+                        const cs = getComputedStyle(el);
+                        if (cs.display === 'none' || cs.position === 'fixed' || cs.position === 'absolute') continue;
+                        sum += el.getBoundingClientRect().height + (parseFloat(cs.marginTop) || 0) + (parseFloat(cs.marginBottom) || 0);
+                    }
+                    return sum - document.body.clientHeight;
+                };
+                const overflows = () => (header.scrollHeight - header.clientHeight > 1) || (flowOverflow() > 1);
+                let guard = 0;
+                while (overflows() && guard++ < 20) {
+                    f *= 0.94;
+                    if (f < 0.42) {
+                        f = 0.42;
+                        rootEl.style.setProperty('--f', f.toFixed(3));
+                        if (overflows()) rootEl.classList.add('stage-scroll');
+                        break;
+                    }
+                    rootEl.style.setProperty('--f', f.toFixed(3));
+                }
+            } catch (err) { console.error('[Quimera] fitStage error:', err); }
+        }
+
+        function fitModal(win) {
+            try {
+                if (!win) return;
+                const wrap = win.querySelector('.modal-scroll-wrapper');
+                if (!wrap || getComputedStyle(win).display === 'none') return;
+                wrap.classList.add('fitting'); // sin transiciones mientras se mide (si no, se medirían tamaños a medio animar)
+                const body = wrap.querySelector('.modal-body');
+                const canCols = !!body && !body.classList.contains('cal-intro') && !wrap.querySelector('.cal-giant-lock-container');
+                wrap.style.setProperty('--fit', '1');
+                wrap.style.setProperty('--lz', '1');
+                wrap.style.setProperty('--cp', '1');
+                wrap.classList.remove('must-scroll', 'fit-ok');
+                if (body) body.classList.remove('cols-2');
+                const base = parseFloat(getComputedStyle(wrap).fontSize) || 24;   // letra con --fit = 1
+                const ref = Math.max(base, 24);                                    // letra máxima: la del original (24px) o, en pantallas grandes, su versión escalada
+                const minFit = Math.min(1, fitMinPx() / base);
+                const maxFit = ref / base;                                         // en pantallas chicas con espacio de sobra la letra puede crecer hasta 24px
+                const apply = (fit, cols) => {
+                    wrap.style.setProperty('--fit', fit.toFixed(4));
+                    wrap.style.setProperty('--lz', Math.max(0.4, Math.min(1, (base * fit) / 24)).toFixed(3));
+                    wrap.style.setProperty('--cp', Math.max(0, Math.min(1, (base * fit - 10) / 14)).toFixed(3));
+                    if (body && canCols) body.classList.toggle('cols-2', !!cols);
+                };
+                const over = () => wrap.scrollHeight - wrap.clientHeight;
+                const solve = (cols) => {
+                    apply(maxFit, cols);
+                    if (over() <= 0) return { fit: maxFit, ok: true, cols };
+                    apply(minFit, cols);
+                    const o = over();
+                    if (o > 0) return { fit: minFit, ok: false, cols, o };
+                    let lo = minFit, hi = maxFit;
+                    for (let i = 0; i < 11; i++) {
+                        const mid = (lo + hi) / 2;
+                        apply(mid, cols);
+                        if (over() <= 0) lo = mid; else hi = mid;
+                    }
+                    return { fit: lo, ok: true, cols };
+                };
+                let best = solve(false);
+                if (canCols && wrap.clientWidth >= 440 && (!best.ok || best.fit * base < 0.82 * ref)) {
+                    const two = solve(true);
+                    if (two.ok && (!best.ok || two.fit > best.fit * 1.1)) best = two;
+                    else if (!two.ok && !best.ok && two.o < best.o) best = two;
+                }
+                apply(best.fit, best.cols);
+                wrap.classList.toggle('must-scroll', over() > 0);
+                wrap.classList.toggle('fit-ok', over() <= 0);
+                wrap.scrollTop = 0;
+                void wrap.offsetHeight;
+                wrap.classList.remove('fitting');
+                watchGrowth(win, wrap);
+            } catch (err) {
+                console.error('[Quimera] fitModal error:', err);
+                if (win) { const w = win.querySelector('.modal-scroll-wrapper'); if (w) w.classList.remove('fitting'); }
+            }
+        }
+
+        /* Red de seguridad: si algo hace crecer el contenido después de ajustarlo (una tipografía que carga tarde,
+           un mensaje nuevo…) y ya no cabe, se vuelve a ajustar de inmediato. */
+        const growthRO = window.ResizeObserver ? new ResizeObserver(() => {
+            [modalWindow, calibrationModalWindow, subModalTextWindow].forEach((w) => {
+                if (!w || getComputedStyle(w).display === 'none') return;
+                const wr = w.querySelector('.modal-scroll-wrapper');
+                if (!wr || wr.classList.contains('fitting') || wr.classList.contains('must-scroll')) return;
+                wr.classList.add('fitting');                       // sin destellos láser decorativos al medir
+                const grew = wr.scrollHeight > wr.clientHeight + 1;
+                wr.classList.remove('fitting');
+                if (grew) fitModal(w);
+            });
+        }) : null;
+        function watchGrowth(win, wrap) {
+            if (!growthRO) return;
+            growthRO.disconnect();
+            [modalWindow, calibrationModalWindow, subModalTextWindow].forEach((w) => {
+                const wr = w && w.querySelector('.modal-scroll-wrapper');
+                if (!wr || getComputedStyle(w).display === 'none') return;
+                growthRO.observe(wr);
+                for (const c of wr.children) growthRO.observe(c);
+            });
+        }
+
+        function refitVisibleModals() {
+            if (mainModal.classList.contains('show')) fitModal(modalWindow);
+            if (calibrationModal.classList.contains('show')) fitModal(calibrationModalWindow);
+            if (subModal.classList.contains('show') && subModalTextWindow.style.display === 'block') fitModal(subModalTextWindow);
+        }
+
+        /* El minijuego cambia de contenido (mensajes de estado, candado gigante): se reajusta solo */
+        (function watchCalibration() {
+            const calWrap = document.getElementById('cal-scroll-wrapper');
+            if (!calWrap || !window.MutationObserver) return;
+            // Se reajusta en cuanto cambia el contenido (antes de que el navegador dibuje el siguiente cuadro): sin parpadeos.
+            new MutationObserver(() => fitModal(calibrationModalWindow)).observe(calWrap, { childList: true, subtree: true, characterData: true });
+        })();
+
+        let viewportTimer = null;
+        function onViewportChange() {
+            setAppHeight();
+            fitStage();
+            refitVisibleModals();
+            clearTimeout(viewportTimer);
+            viewportTimer = setTimeout(() => {
+                setAppHeight();
+                fitStage();
+                refitVisibleModals();
+                const pc = document.getElementById('phrase-canvas');
+                if (pc && phraseAnimationRunning && !completionExitStarted &&
+                    (Math.abs(pc.width - window.innerWidth) > 24 || Math.abs(pc.height - window.innerHeight) > 24)) {
+                    if (codeAnimationFrame) cancelAnimationFrame(codeAnimationFrame);
+                    phraseAnimationRunning = false;
+                    startPhraseAnimation();
+                }
+            }, 220);
+        }
+        window.addEventListener('resize', onViewportChange);
+        window.addEventListener('orientationchange', () => setTimeout(onViewportChange, 120));
+
+        /* Nada debe desplazar la página (p. ej. el foco o la búsqueda del navegador) */
+        function resetStageScroll() {
+            if (rootEl.classList.contains('stage-scroll')) return;
+            if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+        }
+        window.addEventListener('scroll', resetStageScroll, { passive: true });
+
+        /* Si el dispositivo no admite pantalla completa (p. ej. iPhone), se oculta el botón */
+        (function hideFullscreenIfUnsupported() {
+            const de = document.documentElement;
+            const supported = !!(de.requestFullscreen || de.webkitRequestFullscreen || de.msRequestFullscreen);
+            const btn = document.getElementById('fullscreen-toggle');
+            if (!supported && btn && btn.parentElement) btn.parentElement.style.display = 'none';
+        })();
+
+        setAppHeight();
+        fitStage();
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitStage(); refitVisibleModals(); });
+        window.addEventListener('load', () => { fitStage(); });
     </script>
 </body>
 </html>
