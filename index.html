@@ -1679,6 +1679,8 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                     if (currentStep === storyData.length - 1) {
                         PERF.prefetch(QUIMERA_PORTAL_URL);
                         setTimeout(prepareMatrixBackground, 1000);
+                        /* v17: la tarjeta 14 se desvanece detrás del modal a los 2 s; al cerrarlo solo queda el final */
+                        setTimeout(hideLastCard, 2000);
                     }
 
                     await animateModalContent(modalTitle, modalBody, modalCloseBtn, data.title, data.content);
@@ -1708,6 +1710,21 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
             const tk = window.__revealToken; if (tk && !tk.skip) { tk.skip = true; if (tk.wake) tk.wake(); }
         }); });
 
+        let lastCardHidden = false;
+        function hideLastCard(now) {
+            if (lastCardHidden) return;
+            lastCardHidden = true;
+            centralCard.classList.remove('tv-on-card', 'tv-off-card');
+            centralCard.style.pointerEvents = 'none';
+            centralCard.setAttribute('aria-hidden', 'true');
+            centralCard.tabIndex = -1;
+            if (now) { centralCard.style.display = 'none'; return; }
+            centralCard.style.transition = 'opacity 600ms ease, visibility 0s 600ms';
+            centralCard.style.opacity = '0';
+            centralCard.style.visibility = 'hidden';
+            setTimeout(() => { centralCard.style.display = 'none'; }, 650);
+        }
+
         const triggerTVClose = () => {
             if (modalWindow.classList.contains('tv-off') || isModalBusy) return;
             modalWindow.classList.remove('tv-on');
@@ -1731,15 +1748,9 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                     setTimeout(() => centralCard.focus({ preventScroll: true }), 50);
                 } else {
                     /* v16: la última tarjeta se apaga como televisor (sin quedarse congelada) y la lluvia Matrix entra detrás */
-                    centralCard.classList.remove('tv-on-card');
-                    void centralCard.offsetWidth;
-                    centralCard.classList.add('tv-off-card');
+                    hideLastCard(true);
                     prepareMatrixBackground();
-
-                    setTimeout(() => {
-                        centralCard.style.display = 'none';
-                        enableFinalHyperlink();
-                    }, 520);
+                    setTimeout(enableFinalHyperlink, 120);
                 }
             }, 400);
         };
