@@ -535,6 +535,10 @@
         @media (prefers-reduced-motion: reduce) { .hologram-mode, .seq-card.tv-on-card::after, .glow-shell:has(> .tv-on)::after { animation: none; } }
         html.force-full-motion .hologram-mode { animation: mdqHoloPulse 3s ease-in-out infinite alternate !important; }
         html.force-full-motion .modal-window.tv-on, html.force-full-motion .submodal-window.tv-on { animation: tvTurnOn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards !important; }
+    
+        /* v16: el haz del láser no cuenta al medir el escenario (evitaba que la palabra QUIMERA se encogiera un instante) */
+        html.fit-measuring .laser-burn-effect.active-laser::before, html.fit-measuring .laser-burn-effect.active-laser::after { display: none !important; }
+            .seq-card.tv-off-card { animation: tvTurnOffCard 0.5s cubic-bezier(0.25, 1, 0.5, 1) forwards !important; }
     </style>
 </head>
 <body>
@@ -631,6 +635,7 @@
     <footer class="laser-burn-effect" id="main-footer">
         <p id="footer-text" data-text="&bull; &copy; 2026 Instituto Quimera. &bull; Centro de Investigación, Docencia, Servicio y Difusión. &bull; Dr.C. Cesar Cerezo Camacho. &bull; Todos los derechos reservados. &bull;"></p>
     </footer>
+    <script>/* año del pie */(function(){var y=String(new Date().getFullYear()),re=/(\u00a9\s*)20\d\d(?=\s*Instituto Quimera)/;document.querySelectorAll("footer, footer *").forEach(function(e){var a=e.getAttribute&&e.getAttribute("data-text");if(a&&re.test(a))e.setAttribute("data-text",a.replace(re,"$1"+y));e.childNodes.forEach(function(n){if(n.nodeType===3&&re.test(n.nodeValue))n.nodeValue=n.nodeValue.replace(re,"$1"+y);});});})();</script>
 
     <p id="completion-message" class="laser-burn-effect">¡FELICIDADES NAVEGANTE, LO HAS CONSEGUIDO!
 HAS GANADO EL ACCESO AL ÚLTIMO DE LOS SIETE CÓDIGOS.
@@ -1725,13 +1730,16 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                     restoreFocus();
                     setTimeout(() => centralCard.focus({ preventScroll: true }), 50);
                 } else {
+                    /* v16: la última tarjeta se apaga como televisor (sin quedarse congelada) y la lluvia Matrix entra detrás */
+                    centralCard.classList.remove('tv-on-card');
+                    void centralCard.offsetWidth;
                     centralCard.classList.add('tv-off-card');
                     prepareMatrixBackground();
 
                     setTimeout(() => {
                         centralCard.style.display = 'none';
                         enableFinalHyperlink();
-                    }, 500);
+                    }, 520);
                 }
             }, 400);
         };
@@ -2042,6 +2050,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                 const header = document.querySelector('header');
                 if (!header) return;
                 rootEl.classList.remove('stage-scroll');
+                rootEl.classList.add('fit-measuring');
                 let f = 1;
                 rootEl.style.setProperty('--f', '1');
                 const flowOverflow = () => {
@@ -2067,6 +2076,7 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
                     rootEl.style.setProperty('--f', f.toFixed(3));
                 }
             } catch (err) { console.error('[Quimera] fitStage error:', err); }
+            rootEl.classList.remove('fit-measuring');
         }
 
         function fitModal(win) {
@@ -2190,5 +2200,6 @@ GUÁRDALO, TE SERÁ ÚTIL EN UN FUTURO CERCANO.</p>
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitStage(); refitVisibleModals(); });
         window.addEventListener('load', () => { fitStage(); });
     </script>
+    <script src="https://quimerac3.github.io/assets/qx-sitio.js" defer></script>
 </body>
 </html>
